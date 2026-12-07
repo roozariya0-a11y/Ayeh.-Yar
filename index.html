@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ثبت‌نام بیمار - سامانه واکسیناسیون هاری</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; background-color: #f4f6f9; padding: 20px; }
+        .topbar { max-width: 500px; margin: 0 auto 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .topbar a { color: #1a5276; text-decoration: none; font-size: 14px; }
+        .topbar .logout { color: #c0392b; }
+        .logout-form { display: inline; }
+        .logout-form button { background: none; border: none; padding: 0; font: inherit; cursor: pointer; color: #c0392b; text-decoration: none; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #1a5276; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #27ae60; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+        button:hover { background-color: #219150; }
+        .error { color: #c0392b; text-align: center; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <span>اپراتور: {{ operator_name }}</span>
+        <span>
+            <a href="{{ url_for('patients_list') }}">📋 فهرست بیماران</a>
+            | <a href="{{ url_for('search_patient') }}">🔍 جست‌وجوی بیمار</a>
+            | <a href="{{ url_for('reminders') }}">⚠️ یادآوری‌ها</a>
+            {% if is_admin %} | <a href="{{ url_for('export_excel') }}">خروجی اکسل</a>{% endif %}
+            | <a href="{{ url_for('change_password') }}">تغییر رمز/شماره</a>
+            {% if is_admin %} | <a href="{{ url_for('operators') }}">مدیریت اپراتورها</a>{% endif %}
+            | <form class="logout-form" method="POST" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">خروج</button></form>
+        </span>
+    </div>
+    <div class="container">
+        <h2>دانشگاه علوم پزشکی لرستان</h2>
+        <h3 style="text-align: center; color: #555;">ثبت بیمار جدید - واکسیناسیون هاری</h3>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <form action="/register" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label>کد ملی:</label>
+                <input type="text" name="national_id" required maxlength="10" placeholder="۱۰ رقم">
+            </div>
+            <div class="form-group">
+                <label>شماره همراه:</label>
+                <input type="text" name="phone" required maxlength="11" placeholder="۰۹xxxxxxxxx">
+            </div>
+            <div class="form-group">
+                <label>نام و نام خانوادگی (اختیاری):</label>
+                <input type="text" name="full_name">
+            </div>
+            <div class="form-group">
+                <label>شماره سری ساخت واکسن (Batch No):</label>
+                <input type="text" name="batch_number" placeholder="مثلاً: VAC-1402-88">
+            </div>
+            <button type="submit">ثبت و صدور کارت دیجیتال</button>
+        </form>
+    </div>
+</body>
+</html>

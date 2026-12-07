@@ -1,0 +1,14 @@
+{
+  "name": "آیه‌یار | همراه یادگیری و تدبر قرآن",
+  "short_name": "آیه‌یار",
+  "description": "قرائت، ترجمه، تلاوت و جستجوی موضوعی قرآن",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#064e3b",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
