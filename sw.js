@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ayehyar-shell-v2';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'ayehyar-shell-v3';
+const APP_SHELL = ['./', './index.html', './app.js', './app.css', './refresh.css', './kids.html', './manifest.webmanifest', './learning-audio.js', './learning-clips.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -10,24 +10,27 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('ayehyar-shell-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const isPage = event.request.mode === 'navigate';
-  const fromNetwork = () => fetch(event.request).then((response) => {
-    if (event.request.url.startsWith(self.location.origin) && response.ok) {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || request.headers.has('range')) return;
+  if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
+  const isPage = request.mode === 'navigate';
+  const fromNetwork = () => fetch(request).then((response) => {
+    if (response.ok) {
       const copy = response.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
     }
     return response;
   });
   event.respondWith(
     isPage
       ? fromNetwork().catch(() => caches.match('./index.html'))
-      : caches.match(event.request).then((cached) => cached || fromNetwork().catch(() => caches.match('./index.html')))
+      : caches.match(request).then((cached) => cached || fromNetwork().catch(() => caches.match('./index.html')))
   );
 });
