@@ -1,12 +1,27 @@
-const CACHE_NAME = 'ayehyar-shell-v3';
-const APP_SHELL = ['./', './index.html', './app.js', './app.css', './refresh.css', './kids.html', './manifest.webmanifest', './learning-audio.js', './learning-clips.js'];
+const CACHE_NAME = 'ayehyar-shell-v5';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './app.js',
+  './app.css',
+  './refresh.css',
+  './kids.html',
+  './manifest.webmanifest',
+  './learning-audio.js',
+  './learning-clips.js',
+  './continuous-play.js',
+  './calm-path.js',
+  './festival-links.js',
+  './privacy.html',
+  './docs-tech.html',
+  './icon.svg',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
   self.skipWaiting();
 });
 
-// کش‌های نسخه‌های قبلی پاک می‌شوند تا بخش‌های تازه‌ی اپ به کاربران قدیمی هم برسد.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
