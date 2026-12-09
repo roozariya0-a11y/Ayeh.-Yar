@@ -1,0 +1,59 @@
+/* For commercial use, add only instructor recordings you have rights to publish. */
+(() => {
+  const engine = window.speechSynthesis;
+  const clips = window.LEARNING_CLIPS || {};
+  let active, hide;
+  const voices = () => (engine?.getVoices?.() || []).filter(v => /^ar(?:[-_]|$)/i.test(v.lang));
+  voices();
+  function notice(message, sticky = false) {
+    let el = document.getElementById('learning-audio-status');
+    if (!el) {
+      el = Object.assign(document.createElement('div'), {id:'learning-audio-status'});
+      el.setAttribute('role','status'); document.body.append(el);
+    }
+    clearTimeout(hide); el.hidden = !message; el.textContent = message || '';
+    if (message && !sticky) hide = setTimeout(() => { el.hidden = true; }, 5900);
+  }
+  function stop() { if (active) active.cancel(); }
+  function speak(text, {rate=.8, kind='word', onStart} = {}) {
+    stop(); notice('');
+    const clean = text.normalize('NFC').trim();
+    return new Promise(resolve => {
+      let timer, cancelPlayback = () => {}, started = 0, done = false;
+      const finish = (message, ok=false) => {
+        if (done) return;
+        done = true; clearTimeout(timer); active = null; cancelPlayback();
+        if (message) notice(message);
+        resolve(ok ? Math.max(1,performance.now()-started) : 0);
+      };
+      active = {cancel:()=>finish()};
+      const begin=()=>{if(done || started) return; started=performance.now(); onStart?.();};
+      timer=setTimeout(()=>finish('صدا شروع نشد یا قطع شد. دوباره روی دکمه بزن.'),24000);
+      const path = clips[kind]?.[clean];
+      if (path) {
+        const player = new Audio(path);
+        cancelPlayback=()=>{player.pause();};
+        player.playbackRate=Math.min(1.35,Math.max(.65,rate));
+        player.onplaying=begin;
+        player.onended=()=>finish(null,!!started);
+        player.onerror=()=>finish('فایل صوتی باز نشد. اتصال اینترنت یا فایل ضبط را بررسی کن.');
+        try { Promise.resolve(player.play()).catch(()=>finish('پخش فایل ممکن نشد. دوباره روی دکمه بزن.')); }
+        catch { finish('پخش فایل ممکن نشد.'); }
+        return;
+      }
+      const voice = voices().sort((a,b)=>Number(b.localService)-Number(a.localService) || Number(/^ar-SA$/i.test(b.lang))-Number(/^ar-SA$/i.test(a.lang)))[0];
+      if (!engine || !window.SpeechSynthesisUtterance || !voice) {
+        finish('صدای عربی در دسترس نیست. صدای عربیِ تبدیل متن به گفتار دستگاه را فعال کن و دوباره امتحان کن.'); return;
+      }
+      const u = new SpeechSynthesisUtterance(clean);
+      cancelPlayback=()=>{if(engine.speaking || engine.pending) engine.cancel();};
+      u.voice=voice; u.lang=voice.lang; u.rate=Math.min(1.2,Math.max(.5,rate));
+      u.onstart=begin;
+      u.onend=()=>finish(null,!!started);
+      u.onerror=()=>finish('صدای عربی دستگاه پخش نشد. تنظیمات گفتار را بررسی کن یا پخش آیه را امتحان کن.');
+      try { engine.speak(u); } catch { finish('پخش صدای دستگاه ممکن نشد.'); }
+    });
+  }
+  window.LearningAudio = {speak,stop,notice};
+  window.addEventListener('pagehide',stop);
+})();

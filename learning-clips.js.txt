@@ -1,0 +1,3 @@
+// Add only reviewed, authorized local recordings. Keys are NFC-normalized Arabic text.
+// Example structure: word: {'قُلْ': './audio/word/qul.mp3'} (example path not included).
+window.LEARNING_CLIPS = {letter:{}, syllable:{}, word:{}, verse:{}};
